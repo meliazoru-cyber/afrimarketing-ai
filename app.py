@@ -34,16 +34,19 @@ st.markdown("""
     background-color: #0F0F0F;
     color: #FFFFFF;
 }
+
 .stTextInput input,
 .stTextArea textarea {
     background-color: #FFFFFF !important;
     color: #000000 !important;
     border: 2px solid #D4AF37;
 }
+
 label {
     color: #D4AF37 !important;
     font-weight: bold;
 }
+
 .card {
     background: #1A1A1A;
     border-left: 4px solid #D4AF37;
@@ -60,14 +63,18 @@ label {
 # ----------------------------------
 
 def load_knowledge():
+
     if os.path.exists("knowledge_base.txt"):
+
         try:
             with open(
                 "knowledge_base.txt",
                 "r",
                 encoding="utf-8"
             ) as file:
+
                 return file.read()
+
         except Exception:
             return ""
 
@@ -92,7 +99,10 @@ phone_number = st.sidebar.text_input(
 
 location = st.sidebar.selectbox(
     "Location",
-    ["Addis Ababa Urban", "Nationwide"]
+    [
+        "Addis Ababa Urban",
+        "Nationwide"
+    ]
 )
 
 saved_api_key = get_api_key()
@@ -122,8 +132,10 @@ permanent_knowledge = load_knowledge()
 uploaded_knowledge = ""
 
 if uploaded_file:
+
     try:
         uploaded_knowledge = uploaded_file.getvalue().decode("utf-8")
+
     except UnicodeDecodeError:
         st.sidebar.error(
             "Please upload a UTF-8 text document."
@@ -162,48 +174,113 @@ st.markdown(
     "Create marketing campaigns powered by AI and local market knowledge."
 )
 
+
+# ----------------------------------
+# PRODUCT INFORMATION
+# ----------------------------------
+
 product_desc = st.text_area(
     "Describe your product or service:",
     placeholder="Example: Premium branding and logo packages for Ethiopian small businesses...",
     height=120
 )
 
-target_audience = st.text_input(
-    "Target Audience",
-    placeholder="Example: Young entrepreneurs in Addis Ababa"
+
+# ----------------------------------
+# TARGET AUDIENCE DROPDOWN
+# ----------------------------------
+
+st.subheader("🎯 Target Audience")
+
+target_audience_option = st.selectbox(
+    "Choose your target customers:",
+    [
+        "Young Entrepreneurs",
+        "Small Business Owners",
+        "Medium and Large Companies",
+        "Students and University Graduates",
+        "Young Professionals",
+        "Women Entrepreneurs",
+        "Online Shoppers",
+        "Parents and Families",
+        "Job Seekers",
+        "Real Estate Customers",
+        "Technology Users",
+        "Corporate Organizations",
+        "Government Institutions",
+        "Tourists and Travelers",
+        "Other / Custom Audience"
+    ]
 )
 
+if target_audience_option == "Other / Custom Audience":
+
+    target_audience = st.text_input(
+        "Specify Your Target Audience",
+        placeholder="Describe your target customers..."
+    )
+
+else:
+
+    target_audience = target_audience_option
+
+
+# ----------------------------------
+# MARKETING OBJECTIVE
+# ----------------------------------
+
 marketing_goal = st.selectbox(
-    "Marketing Objective",
+    "📌 Marketing Objective",
     [
         "Brand Awareness",
         "Increase Sales",
         "Generate Leads",
         "Grow Social Media",
-        "Launch New Product"
+        "Launch New Product",
+        "Customer Retention",
+        "Promote an Event",
+        "Build Brand Trust"
     ]
 )
 
+
+# ----------------------------------
+# MARKETING PLATFORMS
+# ----------------------------------
+
 platform = st.multiselect(
-    "Marketing Platforms",
+    "📱 Marketing Platforms",
     [
         "TikTok",
         "Telegram",
         "Instagram",
         "Facebook",
-        "LinkedIn"
+        "LinkedIn",
+        "YouTube",
+        "WhatsApp"
     ],
-    default=["TikTok", "Instagram"]
+    default=[
+        "TikTok",
+        "Instagram"
+    ]
 )
 
+
+# ----------------------------------
+# CAMPAIGN TONE
+# ----------------------------------
+
 tone = st.selectbox(
-    "Campaign Tone",
+    "🎨 Campaign Tone",
     [
         "Professional",
         "Creative",
         "Friendly",
         "Luxury",
-        "Persuasive"
+        "Persuasive",
+        "Emotional",
+        "Educational",
+        "Modern and Trendy"
     ]
 )
 
@@ -235,6 +312,15 @@ if st.button(
 
         st.warning(
             "Please select at least one marketing platform."
+        )
+
+    elif (
+        target_audience_option == "Other / Custom Audience"
+        and not target_audience.strip()
+    ):
+
+        st.warning(
+            "Please specify your target audience."
         )
 
     else:
@@ -272,50 +358,62 @@ Location: {location}
 Phone: {phone_number}
 
 PRODUCT OR SERVICE:
+
 {product_desc}
 
 TARGET AUDIENCE:
-{target_audience or "Identify a suitable target audience"}
+
+{target_audience}
 
 MARKETING OBJECTIVE:
+
 {marketing_goal}
 
 PLATFORMS:
+
 {", ".join(platform)}
 
 CAMPAIGN TONE:
+
 {tone}
 
 CREATE THE FOLLOWING:
 
 SECTION 1: MARKETING STRATEGY
+
 - Target audience analysis
 - Customer pain points
 - Unique selling proposition
 - Recommended marketing approach
 
 SECTION 2: SOCIAL MEDIA CAPTION
+
 - Attention-grabbing headline
 - Persuasive caption
 - Relevant call to action
 - Suitable hashtags
 
 SECTION 3: TIKTOK VIDEO SCRIPT
+
 - Strong opening hook
 - Video scenes
 - Voice-over
 - Call to action
 
 SECTION 4: CAMPAIGN IDEAS
+
 - Three creative campaign ideas
 - Explain implementation
 
 SECTION 5: MARKETING RECOMMENDATIONS
+
 - Practical recommendations
 - Suggested content strategy
 - Ways to measure campaign success
 
 Make the output professional, detailed and practical.
+
+Adapt the content to the selected marketing platforms.
 """
 
         try:
@@ -328,7 +426,6 @@ Make the output professional, detailed and practical.
                     api_key=api_key.strip()
                 )
 
-                # UPDATED GEMINI MODEL
                 response = client.models.generate_content(
                     model="gemini-3.5-flash-lite",
                     contents=prompt
@@ -354,29 +451,37 @@ Make the output professional, detailed and practical.
 
             error_message = str(e)
 
-            if "API_KEY_INVALID" in error_message or "401" in error_message:
+            if (
+                "API_KEY_INVALID" in error_message
+                or "401" in error_message
+            ):
+
                 st.error(
                     "Your Gemini API key is invalid. "
                     "Check your Google AI Studio API key."
                 )
 
             elif "403" in error_message:
+
                 st.error(
                     "Gemini access denied. Check your API permissions."
                 )
 
             elif "429" in error_message:
+
                 st.error(
                     "API usage limit reached. Please try again later."
                 )
 
             elif "404" in error_message:
+
                 st.error(
                     "Gemini model unavailable. Check Google AI Studio "
                     "for the currently supported model name."
                 )
 
             else:
+
                 st.error(
                     f"AI generation failed: {error_message}"
                 )
