@@ -14,7 +14,7 @@ st.set_page_config(
 )
 
 # ----------------------------------
-# SECURE API KEY LOADING
+# SECURE API KEY
 # ----------------------------------
 
 def get_api_key():
@@ -25,28 +25,39 @@ def get_api_key():
 
 
 # ----------------------------------
-# STYLING
+# LUXURY BLACK & GOLD DESIGN
 # ----------------------------------
 
 st.markdown("""
 <style>
+
+/* MAIN BACKGROUND */
 .stApp {
-    background-color: #0F0F0F;
+    background: #0F0F0F;
     color: #FFFFFF;
 }
 
+/* INPUT FIELDS */
 .stTextInput input,
 .stTextArea textarea {
     background-color: #FFFFFF !important;
     color: #000000 !important;
-    border: 2px solid #D4AF37;
+    border: 2px solid #D4AF37 !important;
+    border-radius: 8px !important;
 }
 
+/* LABELS */
 label {
     color: #D4AF37 !important;
-    font-weight: bold;
+    font-weight: bold !important;
 }
 
+/* SIDEBAR */
+[data-testid="stSidebar"] {
+    background-color: #151515;
+}
+
+/* GOLD CARD */
 .card {
     background: #1A1A1A;
     border-left: 4px solid #D4AF37;
@@ -54,6 +65,73 @@ label {
     border-radius: 8px;
     margin-bottom: 12px;
 }
+
+/* SHINY GOLD GENERATE BUTTON */
+.stButton > button[kind="primary"] {
+    background: linear-gradient(
+        110deg,
+        #8A6500 0%,
+        #D4AF37 20%,
+        #FFF1A8 40%,
+        #FFD700 50%,
+        #D4AF37 70%,
+        #A67C00 100%
+    ) !important;
+
+    background-size: 250% 100% !important;
+
+    color: #151515 !important;
+    font-weight: 900 !important;
+    font-size: 16px !important;
+
+    border: 1px solid #FFE58A !important;
+    border-radius: 10px !important;
+
+    box-shadow:
+        0 0 10px rgba(212, 175, 55, 0.5),
+        0 0 22px rgba(212, 175, 55, 0.25),
+        inset 0 1px 3px rgba(255,255,255,0.6) !important;
+
+    transition: all 0.3s ease !important;
+}
+
+/* GOLD SHINE ANIMATION */
+.stButton > button[kind="primary"]:hover {
+    background-position: 100% 0 !important;
+
+    transform: translateY(-2px) !important;
+
+    box-shadow:
+        0 0 15px rgba(255, 215, 0, 0.8),
+        0 0 35px rgba(212, 175, 55, 0.5),
+        inset 0 1px 5px rgba(255,255,255,0.7) !important;
+
+    color: #000000 !important;
+}
+
+/* BUTTON CLICK */
+.stButton > button[kind="primary"]:active {
+    transform: scale(0.98) !important;
+}
+
+/* OTHER BUTTONS */
+.stDownloadButton > button {
+    background: #D4AF37 !important;
+    color: #111111 !important;
+    border: 1px solid #D4AF37 !important;
+    font-weight: bold !important;
+}
+
+/* HEADINGS */
+h1, h2, h3 {
+    color: #D4AF37 !important;
+}
+
+/* DIVIDERS */
+hr {
+    border-color: #8A6D1D !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -187,7 +265,7 @@ product_desc = st.text_area(
 
 
 # ----------------------------------
-# TARGET AUDIENCE DROPDOWN
+# TARGET AUDIENCE
 # ----------------------------------
 
 st.subheader("🎯 Target Audience")
