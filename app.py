@@ -5,6 +5,7 @@ from google import genai
 
 # =====================================================
 # FAFI DIGITALS | AFRIMARKETING AI
+# Created by Fasika Demisse
 # =====================================================
 
 st.set_page_config(
@@ -25,14 +26,14 @@ if "theme" not in st.session_state:
     st.session_state.theme = "Night"
 
 # =====================================================
-# LANGUAGE SETTINGS
+# LANGUAGE OPTIONS
 # =====================================================
 
-languages = {
-    "English": "Write the entire campaign in professional English.",
-    "አማርኛ (Amharic)": "Write the entire campaign in natural, fluent Amharic.",
-    "Afaan Oromoo": "Write the entire campaign in natural, fluent Afaan Oromoo.",
-    "Français": "Écrivez toute la campagne en français naturel et professionnel."
+LANGUAGES = {
+    "English": "Write the complete campaign in professional English.",
+    "አማርኛ (Amharic)": "Write the complete campaign in natural Amharic.",
+    "Afaan Oromoo": "Write the complete campaign in natural Afaan Oromoo.",
+    "Français": "Rédigez toute la campagne en français naturel et professionnel."
 }
 
 # =====================================================
@@ -46,8 +47,8 @@ with st.sidebar:
         <h2 style="color:#D4AF37; letter-spacing:3px;">
             FAFI DIGITALS
         </h2>
-        <p style="font-size:12px; letter-spacing:2px;">
-            INNOVATION • CREATIVITY • GROWTH
+        <p style="font-size:12px;">
+            Founded by Fasika Demisse
         </p>
         <hr>
         <h3 style="color:#D4AF37;">AfriMarketing AI</h3>
@@ -58,25 +59,21 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     st.markdown("---")
-
     st.subheader("⚙️ Preferences")
 
     theme = st.radio(
         "Appearance",
         ["Night", "Day"],
         horizontal=True,
-        index=0 if st.session_state.theme == "Night" else 1
+        key="theme"
     )
-
-    st.session_state.theme = theme
 
     language = st.selectbox(
         "🌍 Campaign Language",
-        list(languages.keys())
+        list(LANGUAGES.keys())
     )
 
     st.markdown("---")
-
     st.subheader("🏢 Business Information")
 
     business_name = st.text_input(
@@ -95,7 +92,6 @@ with st.sidebar:
     )
 
     st.markdown("---")
-
     st.subheader("📚 Knowledge Base")
 
     knowledge_file = st.file_uploader(
@@ -105,23 +101,23 @@ with st.sidebar:
 
     extra_knowledge = st.text_area(
         "Additional Business Information",
-        placeholder="Describe your business, products, customers and services..."
+        placeholder="Describe your business, products and customers..."
     )
 
 # =====================================================
-# THEME COLORS
+# THEME
 # =====================================================
 
 if theme == "Night":
     background = "#101014"
     surface = "#19191F"
     text_color = "#F5F1E8"
-    muted_color = "#B9B3A6"
+    input_background = "#24242B"
 else:
     background = "#FAF8F2"
     surface = "#FFFFFF"
     text_color = "#24211A"
-    muted_color = "#706B60"
+    input_background = "#FFFFFF"
 
 # =====================================================
 # CUSTOM CSS
@@ -138,6 +134,11 @@ st.markdown(f"""
 [data-testid="stSidebar"] {{
     background-color: {surface};
     border-right: 1px solid #D4AF37;
+}}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label {{
+    color: {text_color};
 }}
 
 h1, h2, h3 {{
@@ -228,6 +229,8 @@ p, label {{
 
 div[data-testid="stTextInput"] input,
 div[data-testid="stTextArea"] textarea {{
+    background-color: {input_background};
+    color: {text_color};
     border-radius: 8px;
 }}
 
@@ -239,15 +242,13 @@ hr {{
 """, unsafe_allow_html=True)
 
 # =====================================================
-# MAIN HERO SECTION
+# MAIN HERO
 # =====================================================
 
 st.markdown("""
 <div class="hero">
 
-    <div class="brand">
-        FAFI DIGITALS
-    </div>
+    <div class="brand">FAFI DIGITALS</div>
 
     <h1>AfriMarketing AI</h1>
 
@@ -273,11 +274,20 @@ st.markdown("""
         A PRODUCT BY FAFI DIGITALS
     </div>
 
+    <p style="
+        margin-top:15px;
+        font-size:12px;
+        color:#D4AF37;
+        letter-spacing:2px;
+    ">
+        FOUNDED BY FASIKA DEMISSE
+    </p>
+
 </div>
 """, unsafe_allow_html=True)
 
 # =====================================================
-# DASHBOARD OVERVIEW
+# DASHBOARD
 # =====================================================
 
 col1, col2, col3 = st.columns(3)
@@ -397,38 +407,31 @@ tone = st.selectbox(
 )
 
 # =====================================================
-# LOAD KNOWLEDGE BASE
+# KNOWLEDGE BASE
 # =====================================================
 
 knowledge = ""
 
 if os.path.exists("knowledge_base.txt"):
     try:
-        with open(
-            "knowledge_base.txt",
-            "r",
-            encoding="utf-8"
-        ) as file:
+        with open("knowledge_base.txt", "r", encoding="utf-8") as file:
             knowledge += file.read()
-
-    except Exception:
+    except OSError:
         st.warning("Could not read knowledge_base.txt.")
 
 if knowledge_file is not None:
-    uploaded_text = knowledge_file.getvalue().decode(
+    knowledge += "\n" + knowledge_file.getvalue().decode(
         "utf-8",
         errors="replace"
     )
-    knowledge += "\n" + uploaded_text
 
 knowledge += "\n" + extra_knowledge
 
 # =====================================================
-# GEMINI API KEY
+# API KEY FROM STREAMLIT SECRETS
 # =====================================================
 
 def get_api_key():
-
     try:
         key = st.secrets.get("GEMINI_API_KEY", "")
         if key:
@@ -449,15 +452,12 @@ if st.button(
 ):
 
     if not product.strip():
-
         st.warning("Please describe your product or service.")
 
     elif not objectives:
-
         st.warning("Please select at least one marketing objective.")
 
     elif not platforms:
-
         st.warning("Please select at least one marketing platform.")
 
     else:
@@ -465,21 +465,19 @@ if st.button(
         api_key = get_api_key()
 
         if not api_key:
-
             st.error(
                 "AI configuration is missing. "
                 "Please contact the administrator."
             )
 
         else:
-
             try:
 
                 client = genai.Client(api_key=api_key)
 
                 prompt = f"""
 You are AfriMarketing AI, a professional marketing strategist
-developed by FAFI DIGITALS.
+developed by FAFI DIGITALS, founded by Fasika Demisse.
 
 You specialize in Ethiopian and African markets,
 brand development, marketing psychology, and digital campaigns.
@@ -511,8 +509,8 @@ CAMPAIGN TONE:
 BUSINESS KNOWLEDGE:
 {knowledge}
 
-LANGUAGE:
-{languages[language]}
+LANGUAGE INSTRUCTION:
+{LANGUAGES[language]}
 
 Create a detailed, professional and practical marketing campaign.
 
@@ -529,12 +527,9 @@ Include:
 9. Customer engagement ideas.
 10. Practical recommendations for the Ethiopian and African market.
 
-Be creative, realistic and specific.
-
-Do not invent statistics or claim unsupported market research.
-
+Be creative, realistic, and specific.
+Do not invent statistics or unsupported market research.
 Make recommendations actionable for a real business.
-
 Use clear headings and professional formatting.
 """
 
@@ -550,23 +545,15 @@ Use clear headings and professional formatting.
                 result = response.text
 
                 if result:
-
                     st.session_state.campaign_result = result
-
                 else:
-
-                    st.error(
-                        "The AI returned an empty response. "
-                        "Please try again."
-                    )
+                    st.error("The AI returned an empty response.")
 
             except Exception as error:
-
                 st.error(
                     "Campaign generation failed. "
-                    "Please check your API configuration and try again."
+                    "Please check your API configuration."
                 )
-
                 st.caption(str(error))
 
 # =====================================================
@@ -576,12 +563,9 @@ Use clear headings and professional formatting.
 if st.session_state.campaign_result:
 
     st.markdown("---")
-
     st.header("✨ Your Marketing Campaign")
 
-    st.markdown(
-        st.session_state.campaign_result
-    )
+    st.markdown(st.session_state.campaign_result)
 
     st.download_button(
         label="⬇️ Download Campaign",
@@ -592,21 +576,17 @@ if st.session_state.campaign_result:
     )
 
     if st.button("🗑️ Clear Campaign"):
-
         st.session_state.campaign_result = ""
         st.rerun()
 
 # =====================================================
-# FAFI DIGITALS FOOTER
+# FOOTER
 # =====================================================
 
 st.markdown("---")
 
 st.markdown("""
-<div style="
-    text-align:center;
-    padding:30px 10px;
-">
+<div style="text-align:center; padding:30px 10px;">
 
     <h2 style="
         color:#D4AF37;
@@ -614,6 +594,8 @@ st.markdown("""
     ">
         FAFI DIGITALS
     </h2>
+
+    <p>Founded by Fasika Demisse</p>
 
     <p>
         Building Digital Solutions.
