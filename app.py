@@ -23,16 +23,11 @@ try:
     SUPABASE_URL = st.secrets["SUPABASE_URL"]
     SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
 
-    supabase = create_client(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    )
+    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-except Exception:
-    st.error(
-        "Authentication service is not configured. "
-        "Please check your Streamlit Secrets."
-    )
+except Exception as error:
+    st.error("Authentication service is not configured.")
+    st.caption(f"Configuration error: {error}")
     st.stop()
 
 # =====================================================
@@ -62,21 +57,18 @@ if not st.session_state.authenticated:
         text-align: center;
         padding: 30px 10px 15px;
     }
-
     .login-brand {
         color: #D4AF37;
         font-size: 18px;
         font-weight: 900;
         letter-spacing: 5px;
     }
-
     .login-title {
         color: #D4AF37;
         font-size: 36px;
         font-weight: 900;
         margin-top: 15px;
     }
-
     .login-subtitle {
         color: #B9B3A6;
         font-size: 15px;
@@ -105,9 +97,9 @@ if not st.session_state.authenticated:
             ["Login", "Create Account"]
         )
 
-        # ---------------------------------------------
+        # =============================================
         # LOGIN
-        # ---------------------------------------------
+        # =============================================
 
         with login_tab:
 
@@ -132,38 +124,52 @@ if not st.session_state.authenticated:
                 use_container_width=True
             ):
 
-                if not login_email.strip() or not login_password:
+                clean_email = login_email.strip().lower()
+
+                if not clean_email or not login_password:
+
                     st.warning(
                         "Please enter your email and password."
                     )
 
                 else:
+
                     try:
+
                         response = supabase.auth.sign_in_with_password({
-                            "email": login_email.strip(),
+                            "email": clean_email,
                             "password": login_password
                         })
 
                         if response.session:
 
                             st.session_state.authenticated = True
-                            st.session_state.user_email = login_email.strip()
+                            st.session_state.user_email = clean_email
 
                             st.success("Login successful!")
                             st.rerun()
 
                         else:
-                            st.error("Unable to log in. Please try again.")
 
-                    except Exception:
-                        st.error(
-                            "Login failed. Check your email and password. "
-                            "If your email needs verification, check your inbox."
+                            st.error(
+                                "Login failed: Supabase did not return "
+                                "an active session."
+                            )
+
+                    except Exception as error:
+
+                        st.error("Login failed. Here is the actual error:")
+
+                        st.code(str(error))
+
+                        st.info(
+                            "Check your registered email, password, "
+                            "email verification and Supabase configuration."
                         )
 
-        # ---------------------------------------------
+        # =============================================
         # CREATE ACCOUNT
-        # ---------------------------------------------
+        # =============================================
 
         with signup_tab:
 
@@ -195,29 +201,35 @@ if not st.session_state.authenticated:
                 use_container_width=True
             ):
 
-                if not signup_email.strip() or not signup_password:
+                clean_signup_email = signup_email.strip().lower()
+
+                if not clean_signup_email or not signup_password:
+
                     st.warning("Please complete all fields.")
 
                 elif len(signup_password) < 8:
+
                     st.warning(
                         "Your password must contain at least 8 characters."
                     )
 
                 elif signup_password != confirm_password:
+
                     st.warning("Your passwords do not match.")
 
                 else:
+
                     try:
 
                         response = supabase.auth.sign_up({
-                            "email": signup_email.strip(),
+                            "email": clean_signup_email,
                             "password": signup_password
                         })
 
                         if response.session:
 
                             st.session_state.authenticated = True
-                            st.session_state.user_email = signup_email.strip()
+                            st.session_state.user_email = clean_signup_email
 
                             st.success("Your account has been created!")
                             st.rerun()
@@ -230,11 +242,11 @@ if not st.session_state.authenticated:
                                 "After verification, return here and log in."
                             )
 
-                    except Exception:
-                        st.error(
-                            "Registration failed. Please check your email "
-                            "or try again."
-                        )
+                    except Exception as error:
+
+                        st.error("Registration failed.")
+
+                        st.code(str(error))
 
     st.markdown("---")
 
@@ -253,7 +265,6 @@ if not st.session_state.authenticated:
     </div>
     """)
 
-    # Stop here: unauthenticated visitors cannot see the dashboard.
     st.stop()
 
 # =====================================================
