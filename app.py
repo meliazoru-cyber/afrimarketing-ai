@@ -1,3 +1,16 @@
+import os
+import csv
+import io
+import re
+from decimal import Decimal, ROUND_HALF_UP
+import streamlit as st
+from google import genai
+from supabase import create_client
+
+# =====================================================
+# FAFI DIGITALS | AFRIMARKETING AI
+# =====================================================
+
 st.set_page_config(
     page_title="AfriMarketing AI | FAFI DIGITALS",
     page_icon="✨",
@@ -18,27 +31,3 @@ except Exception as error:
     st.error("Authentication service is not configured.")
     st.caption(f"Configuration error: {error}")
     st.stop()
-
-# =====================================================
-# SESSION STATE
-# =====================================================
-
-defaults = {
-    "authenticated": False,
-    "user_email": "",
-    "campaign_result": "",
-    "theme": "Night"
-}
-
-for key, value in defaults.items():
-    if key not in st.session_state:
-        st.session_state[key] = value
-
-# =====================================================
-# PRIVACY / EXPORT HELPERS
-# =====================================================
-
-def optional_secret(name):
-    """Read an optional URL from Streamlit secrets without failing."""
-    try:
-        return str(st.secrets.get(name, "")).strip()
