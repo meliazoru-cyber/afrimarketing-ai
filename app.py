@@ -1,5 +1,7 @@
 
 import os
+import csv
+import io
 import streamlit as st
 from google import genai
 from supabase import create_client
@@ -22,7 +24,6 @@ st.set_page_config(
 try:
     SUPABASE_URL = st.secrets["SUPABASE_URL"]
     SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
-
     supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 except Exception as error:
@@ -97,9 +98,7 @@ if not st.session_state.authenticated:
             ["Login", "Create Account"]
         )
 
-        # =============================================
         # LOGIN
-        # =============================================
 
         with login_tab:
 
@@ -159,7 +158,6 @@ if not st.session_state.authenticated:
                     except Exception as error:
 
                         st.error("Login failed. Here is the actual error:")
-
                         st.code(str(error))
 
                         st.info(
@@ -167,9 +165,7 @@ if not st.session_state.authenticated:
                             "email verification and Supabase configuration."
                         )
 
-        # =============================================
         # CREATE ACCOUNT
-        # =============================================
 
         with signup_tab:
 
@@ -245,7 +241,6 @@ if not st.session_state.authenticated:
                     except Exception as error:
 
                         st.error("Registration failed.")
-
                         st.code(str(error))
 
     st.markdown("---")
@@ -269,10 +264,6 @@ if not st.session_state.authenticated:
 
 # =====================================================
 # AUTHENTICATED USER DASHBOARD
-# =====================================================
-
-# =====================================================
-# LANGUAGE SETTINGS
 # =====================================================
 
 languages = {
@@ -584,11 +575,11 @@ st.markdown("---")
 # CAMPAIGN GENERATOR
 # =====================================================
 
-st.header("✨ Create Your Marketing Campaign")
+st.header("📊 Complete Marketing Strategy Generator")
 
 st.write(
     "Tell us about your business and let AfriMarketing AI "
-    "develop a creative marketing strategy."
+    "build a complete, data-informed marketing strategy with measurable KPIs."
 )
 
 product = st.text_area(
@@ -671,6 +662,166 @@ tone = st.selectbox(
 )
 
 # =====================================================
+# BUSINESS INTELLIGENCE INPUTS
+# =====================================================
+
+st.markdown("---")
+
+st.subheader("📊 Business Intelligence & Campaign Planning")
+
+st.caption(
+    "Add real business information where available. AfriMarketing AI will "
+    "separate supplied data from assumptions and planning estimates."
+)
+
+business_type = st.selectbox(
+    "Business industry",
+    [
+        "Retail / E-commerce",
+        "Fashion & Beauty",
+        "Food & Beverage",
+        "Technology / Software",
+        "Professional Services",
+        "Education",
+        "Healthcare & Wellness",
+        "Real Estate",
+        "Tourism & Hospitality",
+        "Manufacturing",
+        "NGO / Non-profit",
+        "Other"
+    ]
+)
+
+market_scope = st.selectbox(
+    "Primary market",
+    [
+        "Local (one city)",
+        "National (Ethiopia)",
+        "Regional (Africa)",
+        "International",
+        "Not sure yet"
+    ]
+)
+
+unique_value = st.text_area(
+    "What makes this business different?",
+    placeholder="Your strongest advantage, quality, price, service, expertise..."
+)
+
+customer_problem = st.text_area(
+    "What customer problem do you solve?",
+    placeholder="Describe the need, challenge, or desire your customers have..."
+)
+
+competitor_notes = st.text_area(
+    "Known competitors or alternatives (optional)",
+    placeholder="Add competitor names, links, prices, or observations. "
+                "Leave blank if you have not researched competitors."
+)
+
+sales_channel = st.multiselect(
+    "Where can customers buy or contact you?",
+    [
+        "Physical store",
+        "Website",
+        "Instagram DM",
+        "TikTok DM",
+        "Telegram",
+        "WhatsApp",
+        "Phone call",
+        "Marketplace",
+        "Other"
+    ]
+)
+
+currency = st.selectbox(
+    "Campaign budget currency",
+    ["ETB", "USD", "KES", "NGN", "Other"]
+)
+
+budget = st.number_input(
+    "Total campaign budget",
+    min_value=0.0,
+    value=0.0,
+    step=500.0,
+    help="Enter 0 if you want an organic-only campaign or have no budget yet."
+)
+
+campaign_days = st.selectbox(
+    "Campaign duration",
+    [7, 14, 30, 60, 90],
+    index=2,
+    format_func=lambda x: f"{x} days"
+)
+
+# =====================================================
+# CURRENT PERFORMANCE DATA
+# =====================================================
+
+st.markdown("#### Current performance (optional)")
+
+st.caption(
+    "Use recent analytics if you have them. "
+    "Leave values at zero if unknown."
+)
+
+m1, m2, m3 = st.columns(3)
+
+with m1:
+
+    current_followers = st.number_input(
+        "Current followers",
+        min_value=0,
+        value=0,
+        step=100
+    )
+
+    monthly_reach = st.number_input(
+        "Monthly reach",
+        min_value=0,
+        value=0,
+        step=100
+    )
+
+with m2:
+
+    monthly_profile_visits = st.number_input(
+        "Monthly profile visits",
+        min_value=0,
+        value=0,
+        step=100
+    )
+
+    monthly_leads = st.number_input(
+        "Monthly leads / enquiries",
+        min_value=0,
+        value=0,
+        step=10
+    )
+
+with m3:
+
+    monthly_sales = st.number_input(
+        "Monthly orders / sales",
+        min_value=0,
+        value=0,
+        step=10
+    )
+
+    average_order_value = st.number_input(
+        f"Average order value ({currency})",
+        min_value=0.0,
+        value=0.0,
+        step=100.0
+    )
+
+conversion_notes = st.text_area(
+    "Other useful information (optional)",
+    placeholder="Typical customer, seasonality, delivery limits, available stock, "
+                "past campaign results, or business constraints..."
+)
+
+# =====================================================
 # LOAD KNOWLEDGE BASE
 # =====================================================
 
@@ -722,11 +873,11 @@ def get_api_key():
     return os.getenv("GEMINI_API_KEY", "")
 
 # =====================================================
-# GENERATE CAMPAIGN
+# GENERATE COMPLETE MARKETING STRATEGY
 # =====================================================
 
 if st.button(
-    "✨ Generate My Campaign",
+    "📊 Generate Complete Marketing Strategy",
     type="primary",
     use_container_width=True
 ):
@@ -761,68 +912,311 @@ if st.button(
                 client = genai.Client(api_key=api_key)
 
                 prompt = f"""
-You are AfriMarketing AI, a professional marketing strategist
-developed by FAFI DIGITALS.
+You are AfriMarketing AI, a senior marketing strategist and marketing
+measurement analyst developed by FAFI DIGITALS. Build a complete,
+data-informed and implementable marketing strategy for the business below.
 
-You specialize in Ethiopian and African markets,
-brand development, marketing psychology, and digital campaigns.
+IMPORTANT DATA INTEGRITY RULES:
 
-BUSINESS NAME:
-{business_name}
+- Treat user-provided business information and metrics as the only confirmed
+  business facts.
+- Do not invent competitor findings, market statistics, audience research,
+  platform benchmarks, prices, or historical performance.
+- If data is missing, label it "Not provided" and state a reasonable
+  hypothesis separately as an assumption to validate.
+- Clearly label every forecast, target, budget split, and projection as a
+  planning estimate, not a guaranteed result.
+- Do not describe this as live market research or claim that you accessed
+  platform analytics.
+- Make targets realistic, explain the logic, and show formulas where useful.
+- Adapt recommendations to the selected market, local purchasing behavior,
+  payment options, connectivity, language, and business capacity.
+- If the budget is zero, create an organic-first plan and do not invent ad spend.
+- Avoid vanity metrics as the only measure of success. Connect activity to leads,
+  orders, revenue, and customer retention where relevant.
 
-BUSINESS PHONE:
-{phone}
+BUSINESS PROFILE
 
-BUSINESS LOCATION:
-{location}
+Business name: {business_name or "Not provided"}
+Business phone: {phone or "Not provided"}
+Business location: {location or "Not provided"}
+Industry: {business_type}
+Market scope: {market_scope}
 
-PRODUCT OR SERVICE:
+Product / service:
 {product}
 
-TARGET AUDIENCE:
+Unique value proposition:
+{unique_value or "Not provided"}
+
+Customer problem solved:
+{customer_problem or "Not provided"}
+
+Target audience:
 {audience}
 
-MARKETING OBJECTIVES:
+Marketing objectives:
 {", ".join(objectives)}
 
-MARKETING PLATFORMS:
+Marketing platforms:
 {", ".join(platforms)}
 
-CAMPAIGN TONE:
+Sales/contact channels:
+{", ".join(sales_channel) if sales_channel else "Not provided"}
+
+Brand tone:
 {tone}
 
-BUSINESS KNOWLEDGE:
+Campaign duration:
+{campaign_days} days
+
+Campaign budget:
+{budget:,.2f} {currency}
+
+KNOWN COMPETITORS / ALTERNATIVES
+
+{competitor_notes or "Not provided. Do not invent competitor names or findings."}
+
+CURRENT PERFORMANCE DATA (USER-SUPPLIED)
+
+Current followers: {current_followers}
+Monthly reach: {monthly_reach}
+Monthly profile visits: {monthly_profile_visits}
+Monthly leads/enquiries: {monthly_leads}
+Monthly orders/sales: {monthly_sales}
+Average order value: {average_order_value:,.2f} {currency}
+
+Additional context:
+{conversion_notes or "Not provided"}
+
+BUSINESS KNOWLEDGE BASE
+
 {knowledge}
 
-LANGUAGE:
+OUTPUT LANGUAGE
+
 {languages[language]}
 
-Create a detailed, professional and practical marketing campaign.
+CREATE THE STRATEGY USING THESE SECTIONS:
+
+# 1. Executive Summary
+
+Summarize the business challenge, opportunity, campaign idea, audience,
+selected channels, duration, and expected business outcome.
+
+Distinguish confirmed information from assumptions.
+
+# 2. Business & Offer Analysis
+
+Explain:
+- Product value
+- Customer problem
+- Positioning
+- Differentiators
+- Purchase barriers
+- Recommended offer
+
+If information is missing, list questions the business should answer.
+
+# 3. Audience Segmentation & Customer Journey
+
+Create 2-3 useful audience segments.
+
+For each, describe:
+- Needs
+- Motivations
+- Objections
+- Message angle
+- Likely content format
+
+Map awareness, consideration, conversion, and retention stages.
+
+# 4. Market & Competitor Analysis
+
+Use only competitor information supplied by the user.
+
+Compare known competitors if evidence is provided.
+
+Otherwise provide a competitor research worksheet:
+what to inspect, where to inspect it, and how findings should influence positioning.
+
+Never fabricate competitor names, market share, or market statistics.
+
+# 5. SMART Objectives & KPI Scorecard
+
+Create a KPI table with:
+- Objective
+- Metric
+- Current baseline
+- Campaign target
+- Measurement method
+- Review frequency
+
+Use supplied baselines.
+
+For missing baselines, write "Baseline needed" and explain how to collect them.
+
+Targets must be labeled planning targets, not promises.
 
 Include:
+- Reach
+- Engagement rate
+- Profile visits
+- Clicks
+- Enquiries/leads
+- Lead-to-sale conversion rate
+- Orders
+- Revenue
+- Customer acquisition cost, where data exists
+- Repeat purchase rate
 
-1. Business and product analysis.
-2. Target audience analysis.
-3. Marketing strategy.
-4. Campaign concept and creative direction.
-5. Platform-specific strategies.
-6. Social media captions.
-7. TikTok video script.
-8. Seven-day content calendar.
-9. Customer engagement ideas.
-10. Practical recommendations for the Ethiopian and African market.
+Define formulas for key rates.
 
-Be creative, realistic and specific.
+# 6. Positioning, Messaging & Creative Platform
 
-Do not invent statistics or claim unsupported market research.
+Create:
+- Campaign name
+- Central promise
+- Key message
+- Proof points to collect
+- Brand voice guidance
+- Three content pillars
+- Funnel-specific calls to action
 
-Make recommendations actionable for a real business.
+# 7. Channel Strategy
 
-Use clear headings and professional formatting.
+For EACH selected platform, explain:
+- Platform role
+- Audience fit
+- Content formats
+- Posting cadence
+- Discovery approach
+- Community management
+- Conversion path
+- Platform-specific KPIs
+
+Do not recommend features that may not be available in the user's region
+without noting that availability must be checked.
+
+# 8. Content Production System
+
+Provide at least:
+
+5 short-form video concepts.
+
+For each include:
+- Hook
+- Scene outline
+- Main message
+- CTA
+
+Also provide:
+- 3 carousel/static post concepts
+- 3 story or interactive prompts
+- 3 customer proof / UGC concepts
+
+Make ideas specific to the actual product and audience.
+
+# 9. Campaign Calendar
+
+Create a practical day-by-day calendar for the first 7 days.
+
+Then create a weekly schedule for the remaining campaign period.
+
+Include:
+- Campaign day
+- Platform
+- Format
+- Topic
+- Funnel stage
+- CTA
+- Intended KPI
+
+Avoid unrealistic posting workloads.
+
+# 10. Budget & Resource Allocation
+
+Provide a budget table using {currency}.
+
+If budget is greater than zero:
+- Recommend percentage allocation across creative production,
+  paid promotion, creator partnerships, and testing/contingency.
+- Show calculated amounts.
+- Ensure the total equals the entered budget.
+- Explain that percentages are recommendations, not market prices.
+
+If budget is zero:
+- Provide a no-cost/low-cost alternative.
+
+Include people, tools, and time needed.
+
+# 11. Lead Generation & Sales Conversion
+
+Design the path from content to enquiry to purchase.
+
+Include:
+- DM/WhatsApp/Telegram response workflow
+- Response templates
+- Follow-up timing
+- Trust signals
+- Payment and delivery considerations
+- Ways to reduce checkout friction
+
+Do not invent the business's actual payment or delivery arrangements.
+
+# 12. Measurement & Optimization
+
+Give a simple weekly reporting table.
+
+Explain how to collect each metric from native platform analytics and sales records.
+
+Include a test-and-learn plan:
+- Hypothesis
+- One variable to change
+- Success metric
+- Test period
+- Decision rule
+
+Explain what to do if reach is high but sales are low,
+or engagement is high but reach is low.
+
+# 13. Risks, Assumptions & Data Gaps
+
+List:
+- Main risks
+- Assumptions
+- Missing information
+- Exact next data the owner should collect
+
+Prioritize the most important gaps.
+
+# 14. 30-Day Action Plan
+
+Adapt to campaign duration.
+
+Give prioritized actions for:
+- Launch
+- Weekly execution
+- Review
+- Optimization
+
+End with the five most important actions the business owner should take next.
+
+QUALITY STANDARD:
+
+Be specific, commercially practical, clear, and structured.
+
+Use tables where they improve clarity.
+
+Make the plan actionable for a real business.
+
+Avoid generic motivational filler.
+
+Keep estimates transparent.
 """
 
                 with st.spinner(
-                    "✨ AfriMarketing AI is creating your campaign..."
+                    "✨ AfriMarketing AI is creating your strategy..."
                 ):
 
                     response = client.models.generate_content(
@@ -835,6 +1229,7 @@ Use clear headings and professional formatting.
                 if result:
 
                     st.session_state.campaign_result = result
+                    st.success("Your marketing strategy is ready!")
 
                 else:
 
@@ -846,35 +1241,71 @@ Use clear headings and professional formatting.
             except Exception as error:
 
                 st.error(
-                    "Campaign generation failed. "
+                    "Strategy generation failed. "
                     "Please check your API configuration and try again."
                 )
 
                 st.caption(str(error))
 
 # =====================================================
-# CAMPAIGN RESULTS
+# STRATEGY RESULTS
 # =====================================================
 
 if st.session_state.campaign_result:
 
     st.markdown("---")
 
-    st.header("✨ Your Marketing Campaign")
+    st.header("📊 Your Complete Marketing Strategy")
 
     st.markdown(
         st.session_state.campaign_result
     )
 
-    st.download_button(
-        label="⬇️ Download Campaign",
-        data=st.session_state.campaign_result,
-        file_name="afrimarketing_campaign.txt",
-        mime="text/plain",
-        use_container_width=True
-    )
+    download_col1, download_col2 = st.columns(2)
 
-    if st.button("🗑️ Clear Campaign"):
+    with download_col1:
+
+        st.download_button(
+            label="⬇️ Download Strategy",
+            data=st.session_state.campaign_result,
+            file_name="afrimarketing_strategy.md",
+            mime="text/markdown",
+            use_container_width=True
+        )
+
+    with download_col2:
+
+        tracker_buffer = io.StringIO()
+        tracker_writer = csv.writer(tracker_buffer)
+
+        tracker_writer.writerow([
+            "Date",
+            "Platform",
+            "Content / Campaign",
+            "Reach",
+            "Engagements",
+            "Profile Visits",
+            "Link Clicks",
+            "Leads / Enquiries",
+            "Orders",
+            "Revenue",
+            "Ad Spend",
+            "Notes"
+        ])
+
+        tracker_writer.writerow([
+            "", "", "", 0, 0, 0, 0, 0, 0, 0, 0, ""
+        ])
+
+        st.download_button(
+            label="📈 Download KPI Tracking Template",
+            data=tracker_buffer.getvalue(),
+            file_name="afrimarketing_kpi_tracker.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
+    if st.button("🗑️ Clear Strategy"):
 
         st.session_state.campaign_result = ""
         st.rerun()
