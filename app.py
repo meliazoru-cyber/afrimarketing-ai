@@ -1,33 +1,44 @@
-import os
-import csv
-import io
-import re
-from decimal import Decimal, ROUND_HALF_UP
-import streamlit as st
-from google import genai
-from supabase import create_client
-
-# =====================================================
-# FAFI DIGITALS | AFRIMARKETING AI
-# =====================================================
-
-st.set_page_config(
-    page_title="AfriMarketing AI | FAFI DIGITALS",
-    page_icon="✨",
-    layout="wide",
-    initial_sidebar_state="expanded"
+        "Manufacturing",
+        "NGO / Non-profit",
+        "Other"
+    ]
 )
 
-# =====================================================
-# SUPABASE CONNECTION
-# =====================================================
+market_scope = st.selectbox(
+    "Primary market",
+    [
+        "Local (one city)",
+        "National (Ethiopia)",
+        "Regional (Africa)",
+        "International",
+        "Not sure yet"
+    ]
+)
 
-try:
-    SUPABASE_URL = st.secrets["SUPABASE_URL"]
-    SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
-    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+unique_value = st.text_area(
+    "What makes this business different?",
+    placeholder="Your strongest advantage, quality, price, service, expertise..."
+)
 
-except Exception as error:
-    st.error("Authentication service is not configured.")
-    st.caption(f"Configuration error: {error}")
-    st.stop()
+customer_problem = st.text_area(
+    "What customer problem do you solve?",
+    placeholder="Describe the need, challenge, or desire your customers have..."
+)
+
+competitor_notes = st.text_area(
+    "Known competitors or alternatives (optional)",
+    placeholder="Add competitor names, links, prices, or observations. "
+                "Leave blank if you have not researched competitors."
+)
+
+sales_channel = st.multiselect(
+    "Where can customers buy or contact you?",
+    [
+        "Physical store",
+        "Website",
+        "Instagram DM",
+        "TikTok DM",
+        "Telegram",
+        "WhatsApp",
+        "Phone call",
+        "Marketplace",
