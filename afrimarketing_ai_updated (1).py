@@ -3,6 +3,8 @@ import csv
 import io
 import re
 from decimal import Decimal, ROUND_HALF_UP
+import requests
+import fal_client
 import streamlit as st
 from google import genai
 from supabase import create_client
@@ -40,6 +42,7 @@ defaults = {
     "authenticated": False,
     "user_email": "",
     "campaign_result": "",
+    "generated_video_url": "",
     "theme": "Night"
 }
 
@@ -365,6 +368,7 @@ with st.sidebar:
         st.session_state.authenticated = False
         st.session_state.user_email = ""
         st.session_state.campaign_result = ""
+        st.session_state.generated_video_url = ""
 
         st.rerun()
 
@@ -1014,7 +1018,7 @@ if knowledge_file is not None:
 knowledge += "\n" + extra_knowledge
 
 # =====================================================
-# GEMINI API KEY
+# API KEY HELPERS
 # =====================================================
 
 def get_api_key():
@@ -1030,6 +1034,21 @@ def get_api_key():
         pass
 
     return os.getenv("GEMINI_API_KEY", "")
+
+
+def get_fal_key():
+
+    try:
+
+        key = st.secrets.get("FAL_KEY", "")
+
+        if key:
+            return key
+
+    except Exception:
+        pass
+
+    return os.getenv("FAL_KEY", "")
 
 # =====================================================
 # INPUT QUALITY WARNINGS
@@ -1544,6 +1563,91 @@ if st.session_state.campaign_result:
     if st.button("🗑️ Clear Strategy"):
 
         st.session_state.campaign_result = ""
+        st.rerun()
+
+# =====================================================
+# AI VIDEO AD GENERATOR
+# =====================================================
+
+st.markdown("---")
+
+st.header("🎬 AI Video Ad Generator")
+
+st.write(
+    "Turn a marketing idea or product scene into a short vertical "
+    "(TikTok / Reels) or horizontal (YouTube) video ad."
+)
+
+video_prompt = st.text_area(
+    "Describe your video ad scene",
+    placeholder=(
+        "e.g. Warm morning sunlight over a wooden table with a curated "
+        "gift box and coffee cup, slow cinematic camera zoom in..."
+    ),
+    key="video_prompt"
+)
+
+video_format = st.selectbox(
+    "Video Aspect Ratio",
+    ["9:16 (TikTok / Reels)", "16:9 (YouTube)"],
+    key="video_format"
+)
+
+video_aspect_ratio = "9:16" if "9:16" in video_format else "16:9"
+
+if st.button(
+    "🎬 Generate Video Ad",
+    type="primary",
+    use_container_width=True
+):
+    fal_key = get_fal_key()
+
+    if not fal_key:
+        st.error(
+            "FAL_KEY is missing. Add FAL_KEY to your Streamlit Secrets "
+            "(App settings → Secrets)."
+        )
+    elif not video_prompt.strip():
+        st.warning("Please enter a video scene description first.")
+    else:
+        os.environ["FAL_KEY"] = fal_key
+        with st.spinner(
+            "Rendering your video ad in the cloud... (usually 1–2 minutes)"
+        ):
+            try:
+                result = fal_client.subscribe(
+                    "minimax/h3/text-to-video",
+                    arguments={
+                        "prompt": video_prompt.strip(),
+                        "aspect_ratio": video_aspect_ratio,
+                        "duration": 5,
+                    },
+                )
+                video_url = result["video"]["url"]
+                st.session_state.generated_video_url = video_url
+                st.success("Your video ad is ready!")
+            except Exception as error:
+                st.error("Video generation failed.")
+                st.caption(str(error))
+
+if st.session_state.generated_video_url:
+    video_url = st.session_state.generated_video_url
+    st.video(video_url)
+
+    try:
+        video_bytes = requests.get(video_url, timeout=60).content
+        st.download_button(
+            label="⬇️ Download Video Ad (.mp4)",
+            data=video_bytes,
+            file_name="afrimarketing_video_ad.mp4",
+            mime="video/mp4",
+            use_container_width=True
+        )
+    except Exception:
+        st.info("Video preview is available above; use the player menu to save it.")
+
+    if st.button("🗑️ Clear Video"):
+        st.session_state.generated_video_url = ""
         st.rerun()
 
 # =====================================================
